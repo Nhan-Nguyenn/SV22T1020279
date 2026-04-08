@@ -1,0 +1,118 @@
+@model List<OrderDetailViewInfo>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    decimal total = Model.Sum(m => m.Quantity * m.SalePrice);
+}
+
+<div class="cart-wrap">
+    <div class="container">
+        <h2>Giỏ hàng của bạn</h2>
+
+        @if (Model.Count == 0)
+        {
+            <div class="cart-empty">
+                <p style="font-size:48px;">🛒</p>
+                <p>Giỏ hàng của bạn đang trống</p>
+                <a href="/" class="btn-primary" style="margin-top:16px;display:inline-block;">Khám phá sản phẩm</a>
+            </div>
+        }
+        else
+        {
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr id="row-@item.ProductID">
+                            <td>
+                                <div class="cart-product">
+                                    <img src="@(string.IsNullOrEmpty(item.Photo) ? "/images/no-image.png" : "/images/products/" + item.Photo)"
+                                         alt="@item.ProductName" />
+                                    <div>
+                                        <div class="cart-product-name">@item.ProductName</div>
+                                        <div class="cart-product-unit">@item.Unit</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.SalePrice.ToString("N0")₫</td>
+                            <td>
+                                <div class="qty-ctrl">
+                                    <button onclick="changeQty(@item.ProductID, -1)">−</button>
+                                    <input type="number" id="qty-@item.ProductID" value="@item.Quantity" min="1" max="99"
+                                           onchange="setQty(@item.ProductID, this.value)" />
+                                    <button onclick="changeQty(@item.ProductID, 1)">+</button>
+                                </div>
+                            </td>
+                            <td id="subtotal-@item.ProductID" style="font-weight:700;color:#ea4335;">
+                                @((item.Quantity * item.SalePrice).ToString("N0"))₫
+                            </td>
+                            <td>
+                                <button class="btn-remove" onclick="removeItem(@item.ProductID)" title="Xóa">×</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="cart-footer">
+                <div class="cart-total">
+                    Tổng cộng: <span id="cartTotal">@total.ToString("N0")₫</span>
+                </div>
+                <div class="cart-actions">
+                    <a href="/" class="btn-secondary">Tiếp tục mua sắm</a>
+                    <button class="btn-secondary" style="border-color:#ea4335;color:#ea4335;"
+                            onclick="if(confirm('Xóa toàn bộ giỏ hàng?')) location.href='/Cart/ClearCart'">
+                        Xóa giỏ hàng
+                    </button>
+                    <a href="/Order/Checkout" class="btn-primary">Thanh toán →</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function changeQty(productId, delta) {
+    const input = document.getElementById('qty-' + productId);
+    const newVal = parseInt(input.value) + delta;
+    if (newVal >= 1 && newVal <= 99) setQty(productId, newVal);
+}
+
+function setQty(productId, qty) {
+    qty = Math.max(1, Math.min(99, parseInt(qty) || 1));
+    document.getElementById('qty-' + productId).value = qty;
+    fetch('/Cart/UpdateQuantity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: productId, quantity: qty })
+    })
+    .then(r => r.json())
+    .then(data => { if (data.success) location.reload(); });
+}
+
+function removeItem(productId) {
+    if (!confirm('Xóa sản phẩm này khỏi giỏ hàng?')) return;
+    fetch('/Cart/RemoveItem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: productId })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            updateCartBadge(data.cartCount);
+            location.reload();
+        }
+    });
+}
+</script>
+}

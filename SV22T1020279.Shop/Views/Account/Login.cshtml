@@ -1,0 +1,35 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-wrap">
+    <div class="auth-box">
+        <h2>Đăng nhập</h2>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-error">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form method="post">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" placeholder="your@email.com" autofocus />
+                <span class="text-danger">@Html.ValidationMessage("email")</span>
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" />
+                <span class="text-danger">@Html.ValidationMessage("password")</span>
+            </div>
+            <button type="submit" class="btn-primary btn-block" style="margin-top:8px;">Đăng nhập</button>
+        </form>
+
+        <p class="auth-link">Chưa có tài khoản? <a href="/Account/Register">Đăng ký ngay</a></p>
+    </div>
+</div>

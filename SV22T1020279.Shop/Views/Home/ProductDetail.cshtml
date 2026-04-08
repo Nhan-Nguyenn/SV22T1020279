@@ -1,0 +1,121 @@
+@model Product
+@{
+    ViewData["Title"] = Model.ProductName;
+    var photos = ViewBag.Photos as List<ProductPhoto> ?? new List<ProductPhoto>();
+    var attrs = ViewBag.Attributes as List<ProductAttribute> ?? new List<ProductAttribute>();
+}
+
+<div class="container product-detail">
+    <p style="font-size:13px;color:#888;margin-bottom:16px;">
+        <a href="/">Trang chủ</a> &rsaquo; @Model.ProductName
+    </p>
+
+    <div class="product-detail-grid">
+        <div>
+            <img src="@(string.IsNullOrEmpty(Model.Photo) ? "/images/no-image.png" : "/images/products/" + Model.Photo)"
+                 alt="@Model.ProductName" class="main-img" id="mainImg" />
+            @if (photos.Count > 0)
+            {
+                <div class="thumb-list">
+                    <img src="/images/products/@Model.Photo" onclick="setMain(this)" class="active" alt="main" />
+                    @foreach (var ph in photos.Where(p => !p.IsHidden))
+                    {
+                        <img src="/images/products/@ph.Photo" onclick="setMain(this)" alt="@ph.Description" />
+                    }
+                </div>
+            }
+        </div>
+
+        <div>
+            <h1 class="detail-title">@Model.ProductName</h1>
+
+            @if (!Model.IsSelling)
+            {
+                <div class="alert alert-error">Sản phẩm hiện đang hết hàng</div>
+            }
+
+            <div class="detail-price">@Model.Price.ToString("N0")₫</div>
+            <div class="detail-unit">Đơn vị tính: <strong>@Model.Unit</strong></div>
+
+            @if (!string.IsNullOrEmpty(Model.CategoryName))
+            {
+                <div class="detail-unit" style="margin-top:6px;">Loại hàng: <strong>@Model.CategoryName</strong></div>
+            }
+            @if (!string.IsNullOrEmpty(Model.SupplierName))
+            {
+                <div class="detail-unit" style="margin-top:4px;">Nhà cung cấp: <strong>@Model.SupplierName</strong></div>
+            }
+
+            @if (Model.IsSelling)
+            {
+                <div class="qty-row" style="margin-top:20px;">
+                    <label style="font-weight:600;">Số lượng:</label>
+                    <input type="number" id="qty" value="1" min="1" max="99" class="qty-input" />
+                </div>
+                <button class="btn-primary btn-block" onclick="addToCartWithQty(@Model.ProductID, this)" style="margin-top:8px;">
+                    🛒 Thêm vào giỏ hàng
+                </button>
+            }
+            else
+            {
+                <button class="btn-primary btn-block" disabled style="opacity:.5;cursor:not-allowed;margin-top:20px;">
+                    Hết hàng
+                </button>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.ProductDescription))
+            {
+                <div class="product-desc" style="margin-top:24px;">
+                    <h3>Mô tả sản phẩm</h3>
+                    <p style="font-size:14px;color:#555;line-height:1.7;">@Model.ProductDescription</p>
+                </div>
+            }
+
+            @if (attrs.Count > 0)
+            {
+                <div class="product-attrs" style="margin-top:20px;">
+                    <h3>Thông số kỹ thuật</h3>
+                    @foreach (var a in attrs.OrderBy(x => x.DisplayOrder))
+                    {
+                        <div class="attr-row">
+                            <span class="attr-name">@a.AttributeName</span>
+                            <span class="attr-value">@a.AttributeValue</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function setMain(img) {
+    document.getElementById('mainImg').src = img.src;
+    document.querySelectorAll('.thumb-list img').forEach(i => i.classList.remove('active'));
+    img.classList.add('active');
+}
+
+// Override addToCart để lấy qty từ input số lượng
+function addToCartWithQty(productId, btn) {
+    const qty = parseInt(document.getElementById('qty')?.value) || 1;
+    if (btn) btn.disabled = true;
+    fetch('/Cart/AddToCart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: productId, quantity: qty })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            updateCartBadge(data.cartCount);
+            showToast('✓ Đã thêm ' + qty + ' sản phẩm vào giỏ hàng');
+        } else {
+            showToast(data.message || 'Có lỗi xảy ra');
+        }
+        if (btn) btn.disabled = false;
+    })
+    .catch(() => { if (btn) btn.disabled = false; });
+}
+</script>
+}

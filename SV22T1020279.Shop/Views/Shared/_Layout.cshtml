@@ -1,0 +1,67 @@
+﻿@using SV22T1020279.Shop
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HUSC Shop</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="logo">
+                <img src="/favicon.ico" alt="HUSC Shop" style="height:38px;width:38px;object-fit:contain;" />
+            </a>
+
+            <div class="header-center">
+                <a href="/" class="header-shop-name">HUSC Shop</a>
+            </div>
+
+            <nav class="header-nav">
+                <a href="/Cart" class="nav-cart">
+                    🛒 Giỏ hàng
+                    <span class="cart-badge">@ShoppingCartHelper.GetCartItemCount()</span>
+                </a>
+                @{
+                    var customer = User.GetCustomerData();
+                }
+                @if (customer != null)
+                {
+                    <div class="nav-user">
+                        <img src="@(string.IsNullOrEmpty(customer.Photo) ? "/images/default-avatar.svg" : "/images/customers/" + customer.Photo)"
+                             alt="avatar" class="user-avatar-sm" />
+                        <span>@customer.DisplayName</span>
+                        <div class="dropdown-menu">
+                            <a href="/Order/TrackOrder">🔍 Theo dõi đơn hàng</a>
+                            <a href="/Order/MyOrders">📦 Lịch sử mua hàng</a>
+                            <a href="/Account/Profile">👤 Thông tin cá nhân</a>
+                            <a href="/Account/ChangePassword">🔑 Đổi mật khẩu</a>
+                            <a href="/Account/Logout">🚪 Đăng xuất</a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="/Account/Login" class="btn-login">Đăng nhập</a>
+                    <a href="/Account/Register" class="btn-register">Đăng ký</a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; @DateTime.Now.Year HUSC Shop ; Mua sắm thông minh</p>
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,66 @@
+@model List<OrderDetailViewInfo>
+@{
+    ViewData["Title"] = "Thanh toán";
+    decimal total = Model.Sum(m => m.Quantity * m.SalePrice);
+}
+
+<div class="checkout-wrap">
+    <div class="container">
+        <h2>Xác nhận đặt hàng</h2>
+
+        <div class="checkout-grid">
+            <div class="checkout-form-box">
+                <h3>📍 Thông tin giao hàng</h3>
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-error">
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                    </div>
+                }
+
+                <form method="post" action="/Order/PlaceOrder">
+                    <div class="form-group">
+                        <label>Địa chỉ giao hàng <span style="color:#ea4335">*</span></label>
+                        <input type="text" name="deliveryAddress" class="form-control"
+                               placeholder="Số nhà, tên đường, phường/xã..." />
+                        <span class="text-danger">@Html.ValidationMessage("deliveryAddress")</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Tỉnh/Thành phố <span style="color:#ea4335">*</span></label>
+                        <select name="deliveryProvince" asp-items="await SelectListHelper.Provinces()"
+                                class="form-control"></select>
+                        <span class="text-danger">@Html.ValidationMessage("deliveryProvince")</span>
+                    </div>
+                    <button type="submit" class="btn-primary btn-block" style="margin-top:8px;">
+                        ✓ Đặt hàng ngay
+                    </button>
+                </form>
+                <a href="/Cart" class="btn-secondary btn-block" style="margin-top:10px;text-align:center;">
+                    ← Quay lại giỏ hàng
+                </a>
+            </div>
+
+            <div class="order-summary-box">
+                <h3>Đơn hàng của bạn (@Model.Count sản phẩm)</h3>
+                @foreach (var item in Model)
+                {
+                    <div class="summary-item">
+                        <span>
+                            <strong>@item.ProductName</strong><br />
+                            <small style="color:#888;">@item.Quantity × @item.SalePrice.ToString("N0")₫</small>
+                        </span>
+                        <span style="font-weight:700;">@((item.Quantity * item.SalePrice).ToString("N0"))₫</span>
+                    </div>
+                }
+                <div class="summary-total">
+                    <span>Tổng cộng:</span>
+                    <span>@total.ToString("N0")₫</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

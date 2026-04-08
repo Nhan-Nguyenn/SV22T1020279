@@ -1,0 +1,21 @@
+@model OrderViewInfo
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="success-wrap">
+    <div class="success-box">
+        <div class="success-icon">✅</div>
+        <h2>Đặt hàng thành công!</h2>
+        <p>Mã đơn hàng: <strong>#@Model.OrderID</strong></p>
+        <p>Thời gian: <strong>@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</strong></p>
+        <p>Địa chỉ giao: <strong>@Model.DeliveryAddress, @Model.DeliveryProvince</strong></p>
+        <p style="margin-top:16px;color:#888;font-size:14px;">
+            Chúng tôi sẽ xử lý đơn hàng của bạn trong thời gian sớm nhất.
+        </p>
+        <div class="success-actions">
+            <a href="/Order/OrderDetail/@Model.OrderID" class="btn-primary">Xem chi tiết đơn</a>
+            <a href="/" class="btn-secondary">Tiếp tục mua sắm</a>
+        </div>
+    </div>
+</div>

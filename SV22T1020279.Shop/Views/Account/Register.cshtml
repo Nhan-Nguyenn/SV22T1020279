@@ -1,0 +1,58 @@
+@model Customer
+@{
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="auth-wrap">
+    <div class="auth-box" style="max-width:520px;">
+        <h2>Đăng ký tài khoản</h2>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-error">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form method="post">
+            <div class="form-group">
+                <label>Họ và tên <span style="color:#ea4335">*</span></label>
+                <input type="text" asp-for="CustomerName" class="form-control" placeholder="Nguyễn Văn A" />
+                <span asp-validation-for="CustomerName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>Email <span style="color:#ea4335">*</span></label>
+                <input type="email" asp-for="Email" class="form-control" placeholder="your@email.com" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại</label>
+                <input type="text" asp-for="Phone" class="form-control" placeholder="0901234567" />
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ</label>
+                <input type="text" asp-for="Address" class="form-control" placeholder="Số nhà, tên đường..." />
+            </div>
+            <div class="form-group">
+                <label>Tỉnh/Thành phố</label>
+                <select asp-for="Province" asp-items="await SelectListHelper.Provinces()" class="form-control"></select>
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu <span style="color:#ea4335">*</span></label>
+                <input type="password" name="Password" class="form-control" placeholder="Tối thiểu 6 ký tự" />
+                <span class="text-danger">@Html.ValidationMessage("Password")</span>
+            </div>
+            <div class="form-group">
+                <label>Xác nhận mật khẩu <span style="color:#ea4335">*</span></label>
+                <input type="password" name="confirmPassword" class="form-control" placeholder="Nhập lại mật khẩu" />
+                <span class="text-danger">@Html.ValidationMessage("confirmPassword")</span>
+            </div>
+            <button type="submit" class="btn-primary btn-block" style="margin-top:8px;">Đăng ký</button>
+        </form>
+
+        <p class="auth-link">Đã có tài khoản? <a href="/Account/Login">Đăng nhập</a></p>
+    </div>
+</div>

@@ -1,0 +1,89 @@
+﻿@model SV22T1020279.Models.Catalog.ProductSearchInput
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    ViewData["Title"] = "Trang chủ";
+    int categoryId = Model.CategoryID;
+}
+
+@if (Model.Page == 1 && string.IsNullOrEmpty(Model.SearchValue) && categoryId == 0)
+{
+    <div class="hero">
+        <div class="container">
+            <h1>Chào mừng đến với HUSC Shop</h1>
+            <p>Khám phá hàng ngàn sản phẩm chất lượng với giá tốt nhất</p>
+        </div>
+    </div>
+}
+
+<div class="category-bar">
+    <div class="container">
+        <a href="javascript:;" onclick="filterCategory(0)"
+           class="cat-link @(categoryId == 0 ? "active" : "")" id="cat-0">Tất cả</a>
+        @foreach (var item in (List<SelectListItem>)ViewBag.Categories)
+        {
+            if (item.Value == "0") continue;
+            <a href="javascript:;" onclick="filterCategory(@item.Value)"
+               class="cat-link @(categoryId.ToString() == item.Value ? "active" : "")"
+               id="cat-@item.Value">@item.Text</a>
+        }
+    </div>
+</div>
+
+<div class="container" style="margin-top:16px;">
+    <form id="formSearch"
+          method="get"
+          action="/Home/Search"
+          data-target="searchResult"
+          onsubmit="paginationSearch(event, this, 1)">
+
+        <input type="hidden" asp-for="PageSize" />
+        <input type="hidden" asp-for="CategoryID" id="hidCategoryID" />
+        <input type="hidden" asp-for="SupplierID" />
+
+        <div class="filter-bar" style="background:none;padding:0;margin-bottom:16px;">
+            <div class="filter-form">
+                <input type="text" asp-for="SearchValue"
+                       class="form-control" style="flex:1;max-width:400px;"
+                       placeholder="Tìm kiếm sản phẩm..." />
+                <label>Giá từ:</label>
+                <input type="number" asp-for="MinPrice" placeholder="0" min="0" style="width:120px;" class="form-control" />
+                <label>đến:</label>
+                <input type="number" asp-for="MaxPrice" placeholder="Không giới hạn" min="0" style="width:140px;" class="form-control" />
+                <button type="submit" class="btn-filter">🔍 Tìm kiếm</button>
+                <button type="button" class="btn-clear" onclick="clearFilter()">Xóa lọc</button>
+            </div>
+        </div>
+    </form>
+
+    <div id="searchResult"></div>
+</div>
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    paginationSearch(null, document.getElementById('formSearch'), @Model.Page);
+});
+
+function filterCategory(categoryId) {
+    document.getElementById('hidCategoryID').value = categoryId;
+
+    // Cập nhật active class
+    document.querySelectorAll('.cat-link').forEach(el => el.classList.remove('active'));
+    const active = document.getElementById('cat-' + categoryId);
+    if (active) active.classList.add('active');
+
+    paginationSearch(null, document.getElementById('formSearch'), 1);
+}
+
+function clearFilter() {
+    const form = document.getElementById('formSearch');
+    form.querySelector('[name="SearchValue"]').value = '';
+    form.querySelector('[name="MinPrice"]').value = '';
+    form.querySelector('[name="MaxPrice"]').value = '';
+    document.getElementById('hidCategoryID').value = '0';
+    document.querySelectorAll('.cat-link').forEach(el => el.classList.remove('active'));
+    document.getElementById('cat-0')?.classList.add('active');
+    paginationSearch(null, form, 1);
+}
+</script>
+}

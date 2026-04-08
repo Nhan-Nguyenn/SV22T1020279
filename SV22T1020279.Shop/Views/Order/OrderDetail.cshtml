@@ -1,0 +1,111 @@
+@model OrderViewInfo
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.OrderID;
+    var details = ViewBag.OrderDetails as List<OrderDetailViewInfo> ?? new List<OrderDetailViewInfo>();
+    decimal grandTotal = details.Sum(d => d.Quantity * d.SalePrice);
+
+    string statusClass = Model.Status switch {
+        OrderStatusEnum.New => "status-new",
+        OrderStatusEnum.Accepted => "status-accepted",
+        OrderStatusEnum.Shipping => "status-shipping",
+        OrderStatusEnum.Completed => "status-completed",
+        OrderStatusEnum.Cancelled => "status-cancelled",
+        OrderStatusEnum.Rejected => "status-rejected",
+        _ => ""
+    };
+}
+
+<div class="order-detail-wrap">
+    <div class="container">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+            <h2 style="margin:0;">Chi tiết đơn hàng #@Model.OrderID</h2>
+            <span class="order-status @statusClass" style="font-size:14px;padding:4px 14px;">
+                @Model.Status.GetDescription()
+            </span>
+        </div>
+
+        <div class="order-info-card">
+            <div class="info-row">
+                <span class="info-label">Ngày đặt hàng</span>
+                <span>@Model.OrderTime.ToString("dd/MM/yyyy HH:mm")</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Địa chỉ giao hàng</span>
+                <span>@Model.DeliveryAddress, @Model.DeliveryProvince</span>
+            </div>
+            @if (Model.AcceptTime.HasValue)
+            {
+                <div class="info-row">
+                    <span class="info-label">Ngày xác nhận</span>
+                    <span>@Model.AcceptTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.EmployeeName))
+            {
+                <div class="info-row">
+                    <span class="info-label">Nhân viên xử lý</span>
+                    <span>@Model.EmployeeName</span>
+                </div>
+            }
+            @if (Model.ShippedTime.HasValue)
+            {
+                <div class="info-row">
+                    <span class="info-label">Ngày giao hàng</span>
+                    <span>@Model.ShippedTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.ShipperName))
+            {
+                <div class="info-row">
+                    <span class="info-label">Người giao hàng</span>
+                    <span>@Model.ShipperName @(string.IsNullOrEmpty(Model.ShipperPhone) ? "" : "- " + Model.ShipperPhone)</span>
+                </div>
+            }
+            @if (Model.FinishedTime.HasValue)
+            {
+                <div class="info-row">
+                    <span class="info-label">Ngày hoàn tất</span>
+                    <span>@Model.FinishedTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+            }
+        </div>
+
+        <h3 style="margin-bottom:12px;">Sản phẩm trong đơn</h3>
+        <table class="order-items-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in details)
+                {
+                    <tr>
+                        <td>
+                            <div class="order-item-product">
+                                <img src="@(string.IsNullOrEmpty(d.Photo) ? "/images/no-image.png" : "/images/products/" + d.Photo)"
+                                     alt="@d.ProductName" />
+                                <div>
+                                    <div style="font-weight:600;">@d.ProductName</div>
+                                    <div style="font-size:12px;color:#888;">@d.Unit</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@d.SalePrice.ToString("N0")₫</td>
+                        <td>@d.Quantity</td>
+                        <td style="font-weight:700;color:#ea4335;">@((d.Quantity * d.SalePrice).ToString("N0"))₫</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="order-grand-total">
+            Tổng cộng: <span>@grandTotal.ToString("N0")₫</span>
+        </div>
+
+        <a href="/Order/MyOrders" class="btn-secondary">← Quay lại danh sách đơn hàng</a>
+    </div>
+</div>

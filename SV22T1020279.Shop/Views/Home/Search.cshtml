@@ -1,0 +1,69 @@
+@model SV22T1020279.Models.Common.PagedResult<SV22T1020279.Models.Catalog.Product>
+@{
+    Layout = null;
+}
+
+<p style="color:#888;font-size:13px;margin-bottom:12px;">
+    Tìm thấy <strong>@Model.RowCount</strong> sản phẩm
+</p>
+
+@if (Model.DataItems.Count == 0)
+{
+    <div style="text-align:center;padding:60px 0;color:#888;">
+        <p style="font-size:18px;">Không tìm thấy sản phẩm nào</p>
+    </div>
+}
+else
+{
+    <div class="products-grid">
+        @foreach (var p in Model.DataItems)
+        {
+            <div class="product-card">
+                <a href="/Home/ProductDetail/@p.ProductID">
+                    <div class="product-img">
+                        @if (!p.IsSelling)
+                        {
+                            <span class="badge-sold-out">Hết hàng</span>
+                        }
+                        <img src="@(string.IsNullOrEmpty(p.Photo) ? "/images/no-image.png" : "/images/products/" + p.Photo)"
+                             alt="@p.ProductName" loading="lazy" />
+                    </div>
+                    <div class="product-body">
+                        <div class="product-name">@p.ProductName</div>
+                        <div class="product-price">@p.Price.ToString("N0")₫</div>
+                        <div class="product-unit">@p.Unit</div>
+                    </div>
+                </a>
+                @if (p.IsSelling)
+                {
+                    <button class="btn-add-cart" onclick="addToCart(@p.ProductID, this)">+ Thêm vào giỏ</button>
+                }
+                else
+                {
+                    <button class="btn-add-cart" disabled>Hết hàng</button>
+                }
+            </div>
+        }
+    </div>
+
+    @if (Model.PageCount > 1)
+    {
+        <div class="pagination" style="margin-top:24px;">
+            @foreach (var pi in Model.GetDisplayPages())
+            {
+                if (pi.IsEllipsis)
+                {
+                    <span class="page-dots">…</span>
+                }
+                else
+                {
+                    <a href="javascript:;"
+                       onclick="paginationSearch(event, document.getElementById('formSearch'), @pi.Page)"
+                       class="page-link @(pi.IsCurrent ? "active" : "")">@pi.Page</a>
+                }
+            }
+        </div>
+    }
+}
+
+

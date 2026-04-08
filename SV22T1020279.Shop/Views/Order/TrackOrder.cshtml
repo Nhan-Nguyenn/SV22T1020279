@@ -1,0 +1,86 @@
+@model PagedResult<OrderViewInfo>
+@{
+    ViewData["Title"] = "Theo dõi trạng thái đơn hàng";
+    int currentStatus = ViewBag.Status ?? 0;
+}
+
+<div class="orders-wrap">
+    <div class="container">
+        <h2>Theo dõi trạng thái đơn hàng</h2>
+
+        <div class="order-status-filter">
+            <a href="/Order/TrackOrder" class="status-btn @(currentStatus == 0 ? "active" : "")">Tất cả</a>
+            <a href="/Order/TrackOrder?status=1" class="status-btn @(currentStatus == 1 ? "active" : "")">Chờ xử lý</a>
+            <a href="/Order/TrackOrder?status=2" class="status-btn @(currentStatus == 2 ? "active" : "")">Đã duyệt</a>
+            <a href="/Order/TrackOrder?status=3" class="status-btn @(currentStatus == 3 ? "active" : "")">Đang giao</a>
+            <a href="/Order/TrackOrder?status=-1" class="status-btn @(currentStatus == -1 ? "active" : "")">Đã hủy</a>
+            <a href="/Order/TrackOrder?status=-2" class="status-btn @(currentStatus == -2 ? "active" : "")">Bị từ chối</a>
+        </div>
+
+        @if (Model.DataItems.Count == 0)
+        {
+            <div class="orders-empty">
+                <p style="font-size:48px;">📭</p>
+                <p>Không có đơn hàng nào</p>
+                <a href="/" class="btn-primary" style="margin-top:16px;display:inline-block;">Mua sắm ngay</a>
+            </div>
+        }
+        else
+        {
+            @foreach (var order in Model.DataItems)
+            {
+                string statusClass = order.Status switch {
+                    OrderStatusEnum.New => "status-new",
+                    OrderStatusEnum.Accepted => "status-accepted",
+                    OrderStatusEnum.Shipping => "status-shipping",
+                    OrderStatusEnum.Completed => "status-completed",
+                    OrderStatusEnum.Cancelled => "status-cancelled",
+                    OrderStatusEnum.Rejected => "status-rejected",
+                    _ => ""
+                };
+                <div class="order-card">
+                    <div class="order-card-header">
+                        <span class="order-id">Đơn hàng #@order.OrderID</span>
+                        <span class="order-date">@order.OrderTime.ToString("dd/MM/yyyy HH:mm")</span>
+                        <span class="order-status @statusClass">@order.Status.GetDescription()</span>
+                    </div>
+                    <div class="order-card-body">
+                        <p>📍 <strong>@order.DeliveryAddress, @order.DeliveryProvince</strong></p>
+                        <p>💰 Tổng tiền: <strong style="color:#ea4335;">@order.TotalPrice.ToString("N0")₫</strong></p>
+                    </div>
+                    <div class="order-card-footer">
+                        <a href="/Order/OrderDetail/@order.OrderID" class="btn-secondary" style="padding:7px 16px;font-size:13px;">
+                            Xem chi tiết →
+                        </a>
+                    </div>
+                </div>
+            }
+
+            @if (Model.PageCount > 1)
+            {
+                <div class="pagination">
+                    @if (Model.HasPreviousPage)
+                    {
+                        <a href="/Order/TrackOrder?page=@(Model.Page-1)&status=@currentStatus" class="page-link">‹</a>
+                    }
+                    @foreach (var pi in Model.GetDisplayPages())
+                    {
+                        if (pi.IsEllipsis)
+                        {
+                            <span class="page-dots">…</span>
+                        }
+                        else
+                        {
+                            <a href="/Order/TrackOrder?page=@pi.Page&status=@currentStatus"
+                               class="page-link @(pi.IsCurrent ? "active" : "")">@pi.Page</a>
+                        }
+                    }
+                    @if (Model.HasNextPage)
+                    {
+                        <a href="/Order/TrackOrder?page=@(Model.Page+1)&status=@currentStatus" class="page-link">›</a>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>

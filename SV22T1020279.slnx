@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Applications/">
+    <Project Path="SV22T1020279.Admin/SV22T1020279.Admin.csproj" />
+    <Project Path="SV22T1020279.Shop/SV22T1020279.Shop.csproj" />
+  </Folder>
+  <Folder Name="/Library/">
+    <Project Path="SV22T1020279.BusinessLayers/SV22T1020279.BusinessLayers.csproj" />
+    <Project Path="SV22T1020279.DataLayers/SV22T1020279.DataLayers.csproj" />
+    <Project Path="SV22T1020279.Models/SV22T1020279.Models.csproj" />
+  </Folder>
+</Solution>
